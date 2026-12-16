@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach onboarding</title>
+<meta name="claude:search" content="A shared team tracker for onboarding newly hired athletic coaches. Add a new hire and the app builds their checklist of trainings, campus keys, medical info, general info and staff introductions, with owners and due dates set from the start date. A reminders board, a timeline, renewal tracking for expiring certifications, calendar links and desktop notifications keep tasks on schedule, like a hiring checklist or task tracker.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f8f8f9,#1c1e21);--ink:light-dark(#0b0b0c,#ececee);--mute:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#cfd1d5,#2e3136);--soft:light-dark(#dfe1e4,#24272b);--acc:#ff4f00;--acc-ink:light-dark(#c23c00,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);app-region:drag}
+header>*{app-region:no-drag}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.01em;flex:1 1 auto}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:4px}
+.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--line)}
+.btn.danger{color:var(--acc-ink)}
+.me{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+select,input[type=text],input[type=date],input[type=number],textarea{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+textarea{padding:10px;min-height:120px;width:100%}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.fig{padding:14px clamp(16px,3vw,32px);border-inline-end:1px solid var(--line);background:none;border-block:0;border-inline-start:0;text-align:start}
+.fig:last-child{border-inline-end:0}
+.fig b{display:block;font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.hot b{color:var(--acc)}
+.fig.hot.zero b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 200px)}
+aside{border-inline-end:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:start}
+.nav button:hover{background:var(--soft)}
+.nav button[aria-current=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
+.nav .nm{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.nav .nm small{color:var(--mute);font-size:13px}
+.pct{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;background:var(--acc);color:#fff;border-radius:99px;padding:1px 7px}
+.lbl{font-size:13px;color:var(--mute);margin:10px 0 0}
+main{padding:20px clamp(16px,3vw,32px) 48px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:600;margin:0}
+h3{font-size:17px;font-weight:600;margin:28px 0 6px;display:flex;gap:8px;align-items:baseline}
+h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.sub{color:var(--mute);margin:4px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.scale{position:relative;height:120px;margin:22px 0 8px;border-bottom:2px solid var(--ink)}
+.tick{position:absolute;bottom:-22px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.tick::before{content:"";position:absolute;left:50%;bottom:20px;height:8px;border-left:1px solid var(--mute)}
+.now{position:absolute;top:0;bottom:-2px;border-left:2px solid var(--acc)}
+.now span{position:absolute;top:-2px;left:6px;font-size:12px;font-weight:600;color:var(--acc-ink);white-space:nowrap}
+.mark{position:absolute;top:18px;bottom:-2px;border-left:2px dashed var(--ink)}
+.mark span{position:absolute;top:-18px;left:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translateX(-50%);border:2px solid var(--bg);padding:0}
+.dot.ov{background:var(--acc)}
+.dot.dn{background:var(--soft);border-color:var(--mute)}
+.scale-gap{height:28px}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 150px 160px 40px;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row.rem{grid-template-columns:44px minmax(0,1fr) 140px 130px 40px}
+.chk{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0}
+.chk i{width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center}
+.chk[aria-pressed=true] i{background:var(--ink)}
+.chk[aria-pressed=true] i::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.t b{font-weight:500}
+.t small{display:block;color:var(--mute);font-size:14px}
+.row.done .t b{text-decoration:line-through;color:var(--mute)}
+.row input{width:100%;min-height:40px}
+.due{font-size:14px;font-variant-numeric:tabular-nums}
+.due.ov{color:var(--acc-ink);font-weight:600}
+.flag{font-size:12px;font-weight:600;color:var(--acc-ink)}
+.ico{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;border:0;background:none;color:var(--mute);text-decoration:none;font-size:18px}
+.ico:hover{background:var(--soft);color:var(--ink)}
+.ico svg{width:18px;height:18px}
+.coachlink{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:2px;font-size:14px;color:var(--mute)}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.tpl div{background:var(--card);border-radius:12px;padding:14px 16px}
+.tpl b{display:block}
+.tpl ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+.note{padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px;margin:0 0 14px}
+.note.warn{border-color:var(--acc)}
+.add{display:grid;grid-template-columns:180px minmax(0,1fr) 150px 160px auto;gap:8px;margin-top:16px}
+.tabs{display:flex;gap:4px;margin-top:18px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:none;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:24px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+dialog label input,dialog label select{width:100%;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.secs{display:grid;gap:4px}
+.secs label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:36px}
+.secs input{width:20px;height:20px;accent-color:var(--acc)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+.search{width:100%}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{border-inline-end:0;border-bottom:1px solid var(--line)}.add{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig:nth-child(2){border-inline-end:0}.fig:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.row,.row.rem{grid-template-columns:44px minmax(0,1fr) 40px}.row .c3,.row .c4{grid-column:2/3}.two{grid-template-columns:1fr}.add{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Coach onboarding<small>New-hire checklist and reminders for the athletic department</small></h1>
+  <div class="hbar">
+    <label class="me" for="meSel">I am
+      <select id="meSel"><option value="">Everyone</option></select>
+    </label>
+    <span id="deskSlot"></span>
+    <button class="btn" id="teamBtn" type="button">Team &amp; settings</button>
+    <button class="btn pri" id="newBtn" type="button">New hire</button>
+  </div>
+</header>
+<section class="figs" id="figs" aria-label="Summary"></section>
+<div class="wrap">
+  <aside>
+    <div class="nav"><button type="button" id="remNav"><span class="nm">All reminders<small>Everything due across coaches</small></span><span id="remPill"></span></button></div>
+    <p class="lbl">Coaches</p>
+    <input type="text" class="search" id="search" placeholder="Search coaches" aria-label="Search coaches">
+    <div class="nav" id="coachNav"></div>
+    <label class="me"><input type="checkbox" id="showArch"> Show archived</label>
+  </aside>
+  <main id="main"><p class="sub">Loading the team's checklist…</p></main>
+</div>
+
+<dialog id="hireDlg"><form id="hireForm" method="dialog">
+  <h2 id="hireTitle">New hire</h2>
+  <div class="two">
+    <label>Coach name<input type="text" id="hName" required autocomplete="off"></label>
+    <label>Title / sport<input type="text" id="hTitle" placeholder="Head Coach, Girls Volleyball" autocomplete="off"></label>
+  </div>
+  <div class="two">
+    <label>Role<select id="hRole"><option value="head">Head coach</option><option value="asst">Assistant coach</option></select></label>
+    <label>Start date<input type="date" id="hStart" required></label>
+  </div>
+  <label id="hOwnerL">Default owner for tasks with no set owner<input type="text" id="hOwner" list="teamList" autocomplete="off"></label>
+  <div id="hSecsWrap"><p class="lbl" style="margin:0 0 4px">Checklist sections</p><div class="secs" id="hSecs"></div></div>
+  <div class="acts"><button class="btn" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn pri" id="hSave" value="ok" type="submit">Create checklist</button></div>
+</form></dialog>
+
+<dialog id="teamDlg"><form id="teamForm" method="dialog">
+  <h2>Team &amp; settings</h2>
+  <label>Team members, one per line (shared with everyone)<textarea id="tMembers"></textarea></label>
+  <div class="two">
+    <label>Remind me this many days before a due date<input type="number" id="tLead" min="0" max="30"></label>
+    <label>Warn about expiring trainings this many days ahead<input type="number" id="tExp" min="7" max="180"></label>
+  </div>
+  <p class="sub" style="font-size:14px">Your name and reminder timing are saved on this computer only.</p>
+  <div class="acts"><button class="btn" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn pri" value="ok" type="submit">Save</button></div>
+</form></dialog>
+<datalist id="teamList"></datalist>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- checklist template (from "Onboarding Checklist for Athletic Dept Hires") ---------- */
+// d = days from start date the task is due; r = renewal period in months (0 = one time); o = default owner
+const TPL = [
+  {s:'Training', roles:['head','asst'], items:[
+    {l:'Athletic Department – Coaches Handbook', n:'Should be signed through Final Forms', d:0, r:12, roles:['head','asst']},
+    {l:'First Aid, CPR & AED', n:'Every 2 years · upload to Final Forms', d:0, r:24, roles:['head','asst']},
+    {l:'AIA Sport Specific Course', n:'Every year · upload to Final Forms', d:0, r:12, roles:['head']},
+    {l:'NFHS Fundamentals of Coaching', n:'One time · upload to Final Forms', d:0, r:0, roles:['head']},
+    {l:'NFHS Concussion in Sports', n:'Every year · upload to Final Forms', d:0, r:12, roles:['head']},
+    {l:'Safe Environment', n:'Every year · send SET instructions if needed', d:0, r:12, roles:['head','asst']}]},
+  {s:'Other requirements', roles:['head'], items:[
+    {l:'Access & update Final Forms', n:'All training documents uploaded under the coach profile; rosters are on Final Forms', d:-5},
+    {l:'Confirm access to Athletics Facilities Calendar', n:'How coaches see available gym and field times', d:3},
+    {l:'Provide practice schedules', n:'Requested schedules get added to the department calendar', d:7},
+    {l:'Review current game schedules on AZPreps365', n:'Adjustments to games need to be addressed as soon as possible', d:7}]},
+  {s:'Campus access', roles:['head'], items:[
+    {l:'TMK key', d:-3, o:'Jim'}, {l:'5 key', d:-3, o:'Jim'}, {l:'Football field gate key', d:-3, o:'Jim'},
+    {l:'Black gate code or key', d:-3, o:'Jim'}, {l:'Press box key', d:-3, o:'Jim'}]},
+  {s:'Medical info', roles:['head'], items:[
+    {l:'Medical documentation', n:'Uploaded to Final Forms', d:0},
+    {l:'Injury documentation, rehab & insurance', n:'Review document collection, injury reporting and clearance procedures', d:7}]},
+  {s:'General info', roles:['head'], items:[
+    {l:'"What The P"', d:3}, {l:'School bell schedule', d:3}, {l:'AIA access', d:3},
+    {l:'Emergency Action Plan (EAP)', n:'Review the SCP EAP and make any updates as needed', d:3}]},
+  {s:'Key staff introductions', roles:['head'], items:[
+    'Principal','Vice Principal','Dean of Students','Counselors','HR','Finance','IT','Athletic Trainer'].map(l=>({l, d:14}))}
+];
+const SECS = TPL.map(t=>t.s).concat(['Other']);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const addMonths = (s,n) => { const d = parse(s); d.setMonth(d.getMonth()+n); return ymd(d); };
+const today = () => ymd(new Date());
+const diff = (a,b) => Math.round((parse(a) - parse(b)) / 864e5);
+const fmt = s => isDate(s) ? parse(s).toLocaleDateString(undefined,{month:'short', day:'numeric'}) : '';
+const fmtY = s => isDate(s) ? parse(s).toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'}) : '';
+const store = { get(k,f){ try{ const v = localStorage.getItem('co.'+k); return v==null ? f : JSON.parse(v); }catch{ return f; } },
+                set(k,v){ try{ localStorage.setItem('co.'+k, JSON.stringify(v)); }catch{} } };
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(()=>t.style.display='none', 3500); };
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+/* ---------- state ---------- */
+const S = { hires:new Map(), tasks:new Map(), team:[], gotH:false, gotT:false, stale:false, canWrite:true,
+  me: store.get('me',''), lead: store.get('lead',2), expWin: store.get('expWin',60), arch:false, q:'', filter:'open', confirmDel:null };
+let db = null, user = null, desk = null, myId = null, names = {};
+
+/* ---------- task status ---------- */
+function st(t){
+  const td = today();
+  if (t.done){
+    if (isDate(t.expires)){ const d = diff(t.expires, td); if (d < 0) return 'expired'; if (d <= S.expWin) return 'renew'; }
+    return 'done';
+  }
+  if (!isDate(t.due)) return 'open';
+  const d = diff(t.due, td);
+  return d < 0 ? 'overdue' : d === 0 ? 'today' : d <= 7 ? 'week' : 'later';
+}
+const mine = t => !S.me || (t.owner||'').trim().toLowerCase() === S.me.toLowerCase();
+const activeHire = id => { const h = S.hires.get(id); return h && !h.archived; };
+const tasksOf = id => [...S.tasks.values()].filter(t => t.hire === id).sort((a,b) => (a.order??0)-(b.order??0));
+const attention = () => [...S.tasks.values()].filter(t => activeHire(t.hire) && mine(t)).map(t => ({t, s:st(t)}));
+
+/* ---------- rendering ---------- */
+let pending = false;
+function render(){
+  const a = document.activeElement;
+  if (a && $('#main').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)){ pending = true; return; }
+  pending = false;
+  renderMe(); renderFigs(); renderNav(); renderMain(); updateDesk();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pending) render(); }, 0));
+
+function renderMe(){
+  const list = [...new Set([...S.team, ...[...S.tasks.values()].map(t => (t.owner||'').trim()).filter(Boolean)])].sort();
+  const sel = $('#meSel'), cur = S.me;
+  const html = '<option value="">Everyone</option>' + list.map(n => `<option${n===cur?' selected':''}>${esc(n)}</option>`).join('') + (cur && !list.includes(cur) ? `<option selected>${esc(cur)}</option>` : '');
+  if (sel.innerHTML !== html) sel.innerHTML = html;
+  $('#teamList').innerHTML = list.map(n => `<option value="${esc(n)}">`).join('');
+}
+
+function renderFigs(){
+  const A = attention();
+  const ov = A.filter(x => x.s==='overdue').length, wk = A.filter(x => x.s==='today'||x.s==='week').length;
+  const rn = A.filter(x => x.s==='renew'||x.s==='expired').length;
+  const act = [...S.hires.values()].filter(h => !h.archived && tasksOf(h.id).some(t => !t.done)).length;
+  const who = S.me ? 'for '+S.me : 'across the team';
+  $('#figs').innerHTML = [
+    ['hot'+(ov?'':' zero'), ov, 'Overdue '+who],
+    ['', wk, 'Due in the next 7 days'],
+    ['hot'+(rn?'':' zero'), rn, `Trainings expiring within ${S.expWin} days`],
+    ['', act, 'Coaches still onboarding']
+  ].map(([c,n,l]) => `<div class="fig ${c}"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function renderNav(){
+  const view = location.hash.slice(1);
+  $('#remNav').setAttribute('aria-current', String(!view.startsWith('coach-')));
+  const n = attention().filter(x => x.s==='overdue'||x.s==='today').length;
+  $('#remPill').innerHTML = n ? `<span class="pill">${n}</span>` : '';
+  const q = S.q.toLowerCase();
+  const hs = [...S.hires.values()].filter(h => (S.arch || !h.archived) && (!q || (h.name+' '+(h.title||'')).toLowerCase().includes(q)))
+    .sort((a,b) => (a.archived?1:0)-(b.archived?1:0) || String(b.start||'').localeCompare(String(a.start||'')));
+  $('#coachNav').innerHTML = hs.length ? hs.map(h => {
+    const ts = tasksOf(h.id), done = ts.filter(t => t.done).length, ov = ts.filter(t => st(t)==='overdue').length;
+    return `<button type="button" data-coach="${esc(h.id)}" aria-current="${view==='coach-'+h.id}"><span class="nm">${esc(h.name)}<small>${esc(h.title || (h.role==='asst'?'Assistant coach':'Head coach'))}${h.archived?' · archived':''}</small></span>${ov?`<span class="pill">${ov}</span>`:`<span class="pct">${ts.length?Math.round(done/ts.length*100):0}%</span>`}</button>`;
+  }).join('') : `<p class="sub" style="font-size:14px">${S.gotH ? (q ? 'No coaches match.' : 'No coaches yet.') : 'Loading…'}</p>`;
+}
+
+function scale(items, from, to, marks){
+  const span = Math.max(1, diff(to, from)), pos = s => Math.min(100, Math.max(0, diff(s, from) / span * 100));
+  const ticks = []; for (let d = from; diff(to, d) >= 0; d = addDays(d, 7)) ticks.push(d);
+  const stack = {};
+  const dots = items.filter(x => isDate(x.date)).map(x => {
+    const key = diff(x.date, from) < 0 ? from : (diff(x.date, to) > 0 ? to : x.date);
+    const k = stack[key] = (stack[key]||0) + 1;
+    return `<button type="button" class="dot ${x.cls||''}" style="left:${pos(x.date)}%;bottom:${4 + (k-1)*16}px" title="${esc(x.title)}" aria-label="${esc(x.title)}" data-go="${esc(x.go||'')}"></button>`;
+  }).join('');
+  return `<div class="scale" aria-label="Timeline">${ticks.map(d => `<span class="tick" style="left:${pos(d)}%">${fmt(d)}</span>`).join('')}
+    ${(marks||[]).map(m => `<span class="mark" style="left:${pos(m.date)}%"><span>${esc(m.label)}</span></span>`).join('')}
+    ${diff(today(),from)>=0 && diff(to,today())>=0 ? `<span class="now" style="left:${pos(today())}%"><span>Today</span></span>` : ''}${dots}</div><div class="scale-gap"></div>`;
+}
+
+function calLink(t, h){
+  const renew = t.done && isDate(t.expires);
+  if (t.done ? !renew : !isDate(t.due)) return '<span class="ico"></span>';
+  const d = renew ? addDays(t.expires, -30) : t.due;
+  const day = d.replace(/-/g,''), next = addDays(d,1).replace(/-/g,'');
+  const text = (t.done ? 'Renew: ' : '') + t.label + (h ? ' – ' + h.name : '');
+  const details = [h && h.title, t.note, t.owner && 'Owner: '+t.owner, 'From the Coach onboarding app'].filter(Boolean).join('\n');
+  const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(text) + '&dates=' + day + '/' + next + '&details=' + encodeURIComponent(details);
+  return `<a class="ico" href="${esc(url)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>`;
+}
+
+function dueCell(t){
+  const s = st(t);
+  if (t.done){
+    const by = t.doneBy && names[t.doneBy] ? ' by ' + names[t.doneBy] : '';
+    if (s==='expired') return `<span class="due ov">Expired ${fmtY(t.expires)}</span>`;
+    if (s==='renew') return `<span class="due ov">Expires ${fmtY(t.expires)}</span>`;
+    return `<span class="due">Done ${fmt(t.doneOn)}${esc(by)}${isDate(t.expires) ? `<br><small style="color:var(--mute)">Expires ${fmtY(t.expires)}</small>` : ''}</span>`;
+  }
+  if (!isDate(t.due)) return '<span class="due">No due date</span>';
+  const d = diff(t.due, today());
+  const rel = d < 0 ? `${-d} day${d===-1?'':'s'} overdue` : d===0 ? 'Due today' : d===1 ? 'Due tomorrow' : 'Due ' + fmt(t.due);
+  return `<span class="due ${d<0?'ov':''}">${rel}</span>`;
+}
+
+function remRow(t){
+  const h = S.hires.get(t.hire); const s = st(t);
+  return `<div class="row rem ${t.done?'done':''}" data-id="${esc(t.id)}">
+    <button type="button" class="chk" data-act="toggle" aria-pressed="${!!t.done}" aria-label="Mark ${esc(t.label)} ${t.done?'not done':'done'}"><i></i></button>
+    <div class="t"><b>${esc(t.label)}</b><small><button type="button" class="coachlink" data-coach="${esc(t.hire)}">${esc(h?.name||'')}</button> · ${esc(t.section||'')}</small></div>
+    <div class="c3 due">${esc(t.owner || 'Unassigned')}</div>
+    <div class="c4">${dueCell(t)}${(s==='renew'||s==='expired') ? ` <button type="button" class="btn sm" data-act="renew">Renewed</button>` : ''}</div>
+    ${calLink(t, h)}</div>`;
+}
+
+function renderMain(){
+  const view = location.hash.slice(1);
+  if (view.startsWith('coach-') && S.hires.has(view.slice(6))) return renderCoach(view.slice(6));
+  const m = $('#main');
+  if (!db && S.noDb) { m.innerHTML = `<div class="note warn">The shared checklist can't be reached from here. Open this app while signed in to Claude to see and update the team's data.</div>` + tplPreview(); return; }
+  if (S.err) { m.innerHTML = `<div class="note warn">The team's data couldn't be loaded. Reopen the app to try again.</div>`; return; }
+  if (!S.gotH || !S.gotT) { m.innerHTML = `<p class="sub">${S.stale ? "Can't reach the team's data yet. It will appear as soon as the connection answers." : 'Loading the team\'s checklist…'}</p>`; return; }
+  if (!S.hires.size) { m.innerHTML = `<h2>Start a checklist for your next hire</h2><p class="sub">Add a coach and their start date. The app creates every task below with an owner and a due date, then reminds the team as dates come up.</p>
+     <p style="margin-top:16px"><button class="btn acc" type="button" data-act="new">Add a new hire</button></p>` + tplPreview(); return; }
+  const A = attention();
+  const td = today(), from = addDays(td, -14), to = addDays(td, 42);
+  const open = A.filter(x => !x.t.done);
+  const groups = [
+    ['Overdue', A.filter(x => x.s==='overdue')],
+    ['Due today', A.filter(x => x.s==='today')],
+    ['Next 7 days', A.filter(x => x.s==='week')],
+    ['Later', A.filter(x => x.s==='later' || x.s==='open')],
+    [`Renewals due within ${S.expWin} days`, A.filter(x => x.s==='renew' || x.s==='expired')]
+  ];
+  const byDue = (a,b) => String(a.t.due||a.t.expires||'9').localeCompare(String(b.t.due||b.t.expires||'9'));
+  m.innerHTML = `<div class="top"><div><h2>${open.filter(x=>x.s==='overdue').length ? 'Overdue tasks need attention' : 'Reminders'}</h2>
+      <p class="sub">${S.me ? `Tasks owned by ${esc(S.me)}` : 'Every open task across active coaches'} · ${open.length} open</p></div>
+      <button class="btn" type="button" data-act="digest">Copy reminder email</button></div>
+    ${scale(open.map(x => ({date:x.t.due, cls:x.s==='overdue'?'ov':'', title:`${x.t.label} – ${S.hires.get(x.t.hire)?.name||''}`, go:x.t.hire}))
+        .concat(A.filter(x=>x.s==='renew'||x.s==='expired').map(x => ({date:x.t.expires, cls:'dn', title:`Expires: ${x.t.label} – ${S.hires.get(x.t.hire)?.name||''}`, go:x.t.hire}))), from, to)}
+    ${groups.filter(g => g[1].length).map(([n,xs]) => `<h3>${esc(n)} <small>${xs.length}</small></h3><div class="rows">${xs.sort(byDue).map(x => remRow(x.t)).join('')}</div>`).join('')
+      || `<div class="empty" style="margin-top:12px">Nothing waiting${S.me ? ' on ' + esc(S.me) : ''}. Every task is done.</div>`}`;
+}
+
+function tplPreview(){
+  return `<div class="tpl">${TPL.map(s => `<div><b>${esc(s.s)}</b><span class="pct">${s.roles.includes('asst') ? 'Head & assistant coaches' : 'Head coaches'}</span><ul>${s.items.map(i => `<li>${esc(i.l)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+
+function renderCoach(id){
+  const h = S.hires.get(id), ts = tasksOf(id), m = $('#main');
+  const done = ts.filter(t => t.done).length, pct = ts.length ? Math.round(done/ts.length*100) : 0;
+  const dues = ts.map(t => t.due).filter(isDate).concat([today(), h.start].filter(isDate)).sort();
+  const from = addDays(dues[0] || today(), -3), to = addDays(dues[dues.length-1] || today(), 4);
+  const shown = ts.filter(t => S.filter==='all' || (S.filter==='open' ? !t.done : t.done));
+  const secs = [...new Set(ts.map(t => t.section))];
+  const ro = S.canWrite ? '' : ' disabled';
+  m.innerHTML = `<div class="top"><div><h2>${esc(h.name)}</h2><p class="sub">${esc(h.title || (h.role==='asst'?'Assistant coach':'Head coach'))} · Starts ${fmtY(h.start)}${h.archived?' · Archived':''}</p></div>
+      <div class="hbar"><button class="btn sm" type="button" data-act="edit"${ro}>Edit</button>
+      <button class="btn sm" type="button" data-act="archive"${ro}>${h.archived?'Restore':'Archive'}</button>
+      <button class="btn sm ghost danger" type="button" data-act="delhire"${ro}>${S.confirmDel===id?'Click again to delete':'Delete'}</button></div></div>
+    <div class="bar" aria-label="${pct}% complete"><i style="width:${pct}%"></i></div>
+    <p class="sub" style="font-size:14px">${done} of ${ts.length} tasks done · ${pct}%</p>
+    ${scale(ts.filter(t=>!t.done).map(t => ({date:t.due, cls:st(t)==='overdue'?'ov':'', title:t.label})).concat(ts.filter(t=>t.done&&isDate(t.due)).map(t=>({date:t.due, cls:'dn', title:t.label+' (done)'}))), from, to, isDate(h.start)?[{date:h.start,label:'Start'}]:[])}
+    <div class="tabs" role="group" aria-label="Show">${[['open','Open'],['done','Done'],['all','All']].map(([k,l]) => `<button type="button" data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+    ${secs.map(sec => { const xs = shown.filter(t => t.section===sec); if (!xs.length) return '';
+      return `<h3>${esc(sec)} <small>${ts.filter(t=>t.section===sec&&t.done).length}/${ts.filter(t=>t.section===sec).length}</small></h3><div class="rows">${xs.map(t => taskRow(t,h,ro)).join('')}</div>`; }).join('')
+      || `<div class="empty" style="margin-top:16px">${S.filter==='open' ? 'All tasks are done for this coach.' : 'Nothing here yet.'}</div>`}
+    ${S.canWrite ? `<h3>Add a task</h3><form class="add" id="addForm">
+      <select id="aSec" aria-label="Section">${SECS.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+      <input type="text" id="aLabel" placeholder="Task" required aria-label="Task">
+      <input type="text" id="aOwner" placeholder="Owner" list="teamList" aria-label="Owner">
+      <input type="date" id="aDue" aria-label="Due date">
+      <button class="btn pri" type="submit">Add</button></form>` : ''}`;
+}
+
+function taskRow(t,h,ro){
+  const s = st(t);
+  const exp = t.done && t.renew ? `<label class="flag">Expires <input type="date" data-field="expires" value="${esc(t.expires||'')}"${ro}></label>` : '';
+  return `<div class="row ${t.done?'done':''}" data-id="${esc(t.id)}">
+    <button type="button" class="chk" data-act="toggle" aria-pressed="${!!t.done}" aria-label="Mark ${esc(t.label)} ${t.done?'not done':'done'}"${ro}><i></i></button>
+    <div class="t"><b>${esc(t.label)}</b><small>${esc(t.note||'')}${t.renew && !t.done ? (t.note?' · ':'') + 'renews every ' + (t.renew===24?'2 years':t.renew===12?'year':t.renew+' months') : ''}</small>${dueCell(t)}${(s==='renew'||s==='expired') ? ` <button type="button" class="btn sm" data-act="renew"${ro}>Renewed today</button>` : ''}</div>
+    <div class="c3"><input type="text" data-field="owner" value="${esc(t.owner||'')}" placeholder="Owner" list="teamList" aria-label="Owner"${ro}></div>
+    <div class="c4">${exp || `<input type="date" data-field="due" value="${esc(t.due||'')}" aria-label="Due date"${ro}>`}</div>
+    <div style="display:flex">${calLink(t,h)}${S.canWrite?`<button type="button" class="ico" data-act="deltask" title="Remove task" aria-label="Remove ${esc(t.label)}">${DEL}</button>`:''}</div></div>`;
+}
+
+/* ---------- writes (one at a time per document) ---------- */
+const chain = new Map();
+function write(path, fn){
+  if (!db) { toast('Not connected to the shared checklist.'); return Promise.resolve(); }
+  const p = (chain.get(path) || Promise.resolve()).then(() => fn(db.doc(path))).catch(e => {
+    if (e && e.code === 'invalid_argument' && S.canWrite === null) { S.canWrite = false; render(); }
+    toast(e && e.code === 'quota_exceeded' ? 'Storage is full: delete archived coaches to make room.' : "Couldn't save that change. Try again.");
+  });
+  chain.set(path, p); return p;
+}
+const updTask = (id, patch) => {
+  const t = S.tasks.get(id); if (t) S.tasks.set(id, {...t, ...patch});
+  render(); return write('tasks/'+id, r => r.update(patch));
+};
+
+function toggle(id){
+  const t = S.tasks.get(id); if (!t) return;
+  if (t.done) return updTask(id, {done:false, doneOn:null, doneBy:null, expires: t.renew ? null : (t.expires||null)});
+  const td = today();
+  return updTask(id, {done:true, doneOn:td, doneBy:myId||null, expires: t.renew ? addMonths(td, t.renew) : (t.expires||null)});
+}
+
+async function createHire(f){
+  const ref = db.collection('hires').doc();
+  const hire = {name:f.name, title:f.title, role:f.role, start:f.start, archived:false, createdAt:new Date().toISOString(), createdBy:myId||null};
+  await ref.set(hire);
+  const list = []; let order = 0;
+  for (const sec of TPL){
+    if (!f.secs.includes(sec.s)) continue;
+    for (const it of sec.items){
+      order++;
+      if (it.roles && !it.roles.includes(f.role)) continue;
+      list.push({hire:ref.id, section:sec.s, label:it.l, note:it.n||'', owner:it.o||f.owner||'', due:addDays(f.start, it.d||0), renew:it.r||0, done:false, doneOn:null, doneBy:null, expires:null, order});
+    }
+  }
+  for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i+6).map(t => db.collection('tasks').add(t)));
+  return ref.id;
+}
+
+/* ---------- events ---------- */
+function go(h){ if (location.hash.slice(1) !== h) location.hash = h; else render(); }
+window.addEventListener('hashchange', () => { S.confirmDel = null; render(); window.scrollTo({top:0}); });
+
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-coach]'); if (c) return go('coach-' + c.dataset.coach);
+  const g = e.target.closest('[data-go]'); if (g && g.dataset.go) return go('coach-' + g.dataset.go);
+  const f = e.target.closest('[data-filter]'); if (f) { S.filter = f.dataset.filter; return render(); }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('[data-id]')?.dataset.id, act = b.dataset.act, hid = location.hash.slice(7);
+  if (act === 'toggle') return toggle(id);
+  if (act === 'renew') { const t = S.tasks.get(id); const td = today(); return updTask(id, {doneOn:td, doneBy:myId||null, expires:addMonths(td, t.renew||12)}); }
+  if (act === 'deltask') { S.tasks.delete(id); render(); return write('tasks/'+id, r => r.delete()); }
+  if (act === 'new') return openHire();
+  if (act === 'edit') return openHire(S.hires.get(hid));
+  if (act === 'archive') { const h = S.hires.get(hid); S.hires.set(hid, {...h, archived:!h.archived}); render(); return write('hires/'+hid, r => r.update({archived:!h.archived})); }
+  if (act === 'delhire') {
+    if (S.confirmDel !== hid) { S.confirmDel = hid; return render(); }
+    const ts = tasksOf(hid); S.hires.delete(hid); ts.forEach(t => S.tasks.delete(t.id)); S.confirmDel = null; go('reminders');
+    for (const t of ts) await write('tasks/'+t.id, r => r.delete());
+    return write('hires/'+hid, r => r.delete());
+  }
+  if (act === 'digest') return copyDigest(b);
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.field) {
+    const id = el.closest('[data-id]').dataset.id, t = S.tasks.get(id), v = el.value.trim();
+    if (t && (t[el.dataset.field]||'') !== v) updTask(id, {[el.dataset.field]: v});
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'addForm') return; e.preventDefault();
+  const hid = location.hash.slice(7), lab = $('#aLabel').value.trim(); if (!lab || !db) return;
+  const max = Math.max(0, ...tasksOf(hid).map(t => t.order||0));
+  db.collection('tasks').add({hire:hid, section:$('#aSec').value, label:lab, note:'', owner:$('#aOwner').value.trim(), due:$('#aDue').value||'', renew:0, done:false, doneOn:null, doneBy:null, expires:null, order:max+1})
+    .then(() => { toast('Task added'); }, () => toast("Couldn't add the task."));
+  $('#aLabel').value = '';
+});
+$('#remNav').onclick = () => go('reminders');
+$('#newBtn').onclick = () => openHire();
+$('#search').oninput = e => { S.q = e.target.value; renderNav(); };
+$('#showArch').onchange = e => { S.arch = e.target.checked; renderNav(); };
+$('#meSel').onchange = e => { S.me = e.target.value; store.set('me', S.me); render(); };
+
+/* ---------- dialogs ---------- */
+let editing = null;
+function openHire(h){
+  if (!db) return toast('Not connected to the shared checklist.');
+  if (!S.canWrite) return toast('You have view-only access to this checklist.');
+  editing = h || null;
+  $('#hireTitle').textContent = h ? 'Edit ' + h.name : 'New hire';
+  $('#hSave').textContent = h ? 'Save' : 'Create checklist';
+  $('#hName').value = h?.name || ''; $('#hTitle').value = h?.title || ''; $('#hRole').value = h?.role || 'head';
+  $('#hStart').value = h?.start || addDays(today(), 14); $('#hOwner').value = S.me || '';
+  $('#hOwnerL').hidden = !!h; $('#hSecsWrap').hidden = !!h; $('#hRole').disabled = !!h;
+  drawSecs(); $('#hireDlg').showModal(); $('#hName').focus();
+}
+function drawSecs(){
+  const role = $('#hRole').value;
+  $('#hSecs').innerHTML = TPL.map((s,i) => { const n = s.items.filter(it => !it.roles || it.roles.includes(role)).length;
+    return `<label><input type="checkbox" value="${i}" ${s.roles.includes(role)?'checked':''}> ${esc(s.s)} <span class="pct">${n} task${n===1?'':'s'}</span></label>`; }).join('');
+}
+$('#hRole').onchange = drawSecs;
+$('#hireForm').addEventListener('submit', async e => {
+  if (e.submitter?.value !== 'ok') return;
+  e.preventDefault();
+  const f = {name:$('#hName').value.trim(), title:$('#hTitle').value.trim(), role:$('#hRole').value, start:$('#hStart').value, owner:$('#hOwner').value.trim(),
+    secs:[...$('#hSecs').querySelectorAll('input:checked')].map(i => TPL[+i.value].s)};
+  if (!f.name || !isDate(f.start)) return;
+  const btn = $('#hSave'); btn.disabled = true;
+  try {
+    if (editing) {
+      const old = editing, shift = isDate(old.start) ? diff(f.start, old.start) : 0;
+      await write('hires/'+old.id, r => r.update({name:f.name, title:f.title, start:f.start}));
+      if (shift) for (const t of tasksOf(old.id)) if (!t.done && isDate(t.due)) await write('tasks/'+t.id, r => r.update({due:addDays(t.due, shift)}));
+      $('#hireDlg').close(); toast(shift ? `Saved. Open due dates moved ${shift>0?'later':'earlier'} by ${Math.abs(shift)} day${Math.abs(shift)===1?'':'s'}.` : 'Saved');
+    } else {
+      const id = await createHire(f); $('#hireDlg').close(); go('coach-'+id); toast('Checklist created for ' + f.name);
+    }
+  } catch(err) { toast(err && err.code === 'invalid_argument' ? 'You have view-only access to this checklist.' : "Couldn't save. Try again."); }
+  btn.disabled = false;
+});
+$('#teamBtn').onclick = () => { $('#tMembers').value = S.team.join('\n'); $('#tLead').value = S.lead; $('#tExp').value = S.expWin; $('#teamDlg').showModal(); };
+$('#teamForm').addEventListener('submit', e => {
+  if (e.submitter?.value !== 'ok') return;
+  S.lead = Math.max(0, Math.min(30, +$('#tLead').value || 0)); store.set('lead', S.lead);
+  S.expWin = Math.max(7, Math.min(180, +$('#tExp').value || 60)); store.set('expWin', S.expWin);
+  const members = [...new Set($('#tMembers').value.split('\n').map(s => s.trim()).filter(Boolean))];
+  if (db && S.canWrite && JSON.stringify(members) !== JSON.stringify(S.team)) { S.team = members; write('config/team', r => r.set({members})); }
+  render(); notifyCheck(true);
+});
+
+/* ---------- reminder email digest ---------- */
+async function copyDigest(btn){
+  const A = attention().filter(x => ['overdue','today','week','renew','expired'].includes(x.s));
+  const by = {};
+  for (const x of A) (by[x.t.owner || 'Unassigned'] ||= []).push(x);
+  const line = x => { const h = S.hires.get(x.t.hire)?.name || ''; const w = x.s==='overdue' ? `OVERDUE since ${fmt(x.t.due)}` : (x.s==='renew'||x.s==='expired') ? `expires ${fmtY(x.t.expires)}` : `due ${fmt(x.t.due)}`;
+    return `  - ${x.t.label} (${h}) – ${w}`; };
+  const txt = `Coach onboarding reminders – ${fmtY(today())}\n\n` + (Object.keys(by).sort().map(o => `${o}:\n${by[o].map(line).join('\n')}`).join('\n\n') || 'Nothing due in the next 7 days.');
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copied – paste into an email'; setTimeout(() => btn.textContent = 'Copy reminder email', 2500); }
+  catch { toast("Couldn't copy. Your browser blocked the clipboard."); }
+}
+
+/* ---------- desktop app: icon, notifications, menu-bar count ---------- */
+function icon(size, tray){
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), s = size/256;
+  if (!tray) { x.fillStyle = '#ff4f00'; x.beginPath(); x.roundRect(0,0,256*s,256*s,56*s); x.fill(); }
+  x.strokeStyle = tray ? '#000' : '#fff'; x.lineWidth = (tray?30:22)*s; x.lineCap = x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(62*s,134*s); x.lineTo(108*s,180*s); x.lineTo(196*s,82*s); x.stroke();
+  return c.toDataURL('image/png');
+}
+let perms = {notifications:'unavailable', 'menu-bar':'unavailable'}, lastTray = '';
+async function setupDesk(d){
+  desk = d;
+  if (!d) return;
+  if (!d.notification) {
+    const state = await d.install?.state().catch(() => 'unavailable');
+    if (state === 'available' || (state === 'installed' && d.install.open)) {
+      const b = document.createElement('button'); b.className = 'btn'; b.type = 'button';
+      b.textContent = state === 'installed' ? 'Open desktop app' : 'Install desktop app';
+      b.onclick = () => d.install[state === 'installed' ? 'open' : 'request']().catch(() => {});
+      $('#deskSlot').replaceChildren(b);
+    }
+    return;
+  }
+  d.app.dock.setIcon(icon(256)).catch(() => {});
+  perms = await d.permissions.state().catch(() => perms);
+  if (perms.notifications === 'prompt' || perms['menu-bar'] === 'prompt') {
+    const b = document.createElement('button'); b.className = 'btn acc'; b.type = 'button'; b.textContent = 'Turn on reminders';
+    b.onclick = async () => { perms = await d.permissions.request(['notifications','menu-bar']).catch(() => perms); b.remove(); lastTray = ''; updateDesk(); notifyCheck(true); };
+    $('#deskSlot').replaceChildren(b);
+  } else if (perms.notifications === 'denied') {
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Reminders are off';
+    b.onclick = () => d.permissions.manage().then(async () => { perms = await d.permissions.state(); updateDesk(); }).catch(() => {});
+    $('#deskSlot').replaceChildren(b);
+  }
+  updateDesk();
+  setInterval(() => { render(); notifyCheck(false); }, 30*60*1000);
+}
+function needs(){
+  return attention().filter(x => x.s==='overdue' || x.s==='today' || x.s==='expired' ||
+    (!x.t.done && isDate(x.t.due) && diff(x.t.due, today()) <= S.lead) || (x.s==='renew' && diff(x.t.expires, today()) <= 30))
+    .sort((a,b) => String(a.t.due||a.t.expires).localeCompare(String(b.t.due||b.t.expires)));
+}
+function updateDesk(){
+  if (!desk?.notification || !S.gotT) return;
+  const N = needs(), n = N.length;
+  desk.app.dock.setBadge(n ? String(n) : '').catch(() => {});
+  if (perms['menu-bar'] !== 'granted') return;
+  const menu = N.slice(0,8).map(x => ({label:`${x.t.label} – ${S.hires.get(x.t.hire)?.name||''}`.slice(0,60), click:() => { desk.window.show(); go('coach-'+x.t.hire); }}));
+  const key = n + '|' + menu.map(m => m.label).join('|');
+  if (key === lastTray) return; lastTray = key;
+  desk.tray.set({icon:icon(36,true), title:n ? String(n) : '', toolTip: n ? `${n} onboarding task${n===1?'':'s'} need attention` : 'All onboarding tasks on track',
+    menu: menu.concat(menu.length ? [{type:'separator'}] : [], [{label:'Open Coach onboarding', click:() => { desk.window.show(); go('reminders'); }}])}).catch(() => {});
+}
+function notifyCheck(force){
+  if (!desk?.notification || perms.notifications !== 'granted' || !S.gotT || !S.gotH) return;
+  const td = today(), sent = store.get('sent', {});
+  for (const k in sent) if (sent[k] !== td) delete sent[k];
+  const fresh = needs().filter(x => !sent[x.t.id]);
+  if (!fresh.length) return;
+  const ov = fresh.filter(x => x.s==='overdue').length;
+  const head = `${fresh.length} onboarding task${fresh.length===1?'':'s'} need attention${ov?` (${ov} overdue)`:''}: `;
+  const body = (head + fresh.slice(0,4).map(x => `${x.t.label} for ${S.hires.get(x.t.hire)?.name||''}`).join('; ') + (fresh.length>4?'…':'')).slice(0,300);
+  desk.notification.show({body}).then(() => { fresh.forEach(x => sent[x.t.id] = td); store.set('sent', sent); }).catch(() => {});
+}
+
+/* ---------- connect ---------- */
+render();
+use('desktop').then(setupDesk);
+use('user').then(async u => {
+  user = u; if (!u) return;
+  myId = await u.id?.().catch(() => null) ?? null;
+  const w = await u.can?.('data.write').catch(() => null);
+  S.canWrite = w === false ? false : (w === true ? true : null);
+  if (S.canWrite === false) { $('#newBtn').disabled = true; toast('You have view-only access: ask the owner for Contributor access to update tasks.'); }
+  render();
+});
+async function resolveNames(){
+  if (!user?.profiles) return;
+  const ids = [...new Set([...S.tasks.values()].map(t => t.doneBy).filter(id => id && !(id in names)))];
+  if (!ids.length) return;
+  const ps = await user.profiles(ids).catch(() => ({}));
+  ids.forEach(id => names[id] = ps[id]?.name || '');
+  render();
+}
+use('db').then(d => {
+  db = d;
+  if (!d) { S.noDb = true; return render(); }
+  const timer = setTimeout(() => { if (!S.gotH || !S.gotT) { S.stale = true; render(); } }, 10000);
+  let firstLive = false;
+  const live = snap => { if (!snap.metadata.fromCache && S.gotH && S.gotT && !firstLive) { firstLive = true; clearTimeout(timer); setTimeout(() => notifyCheck(false), 1500); } };
+  const fail = () => { clearTimeout(timer); S.err = true; render(); };
+  d.collection('hires').onSnapshot(s => { S.hires = new Map(s.docs.map(x => [x.id, {id:x.id, ...x.data()}])); S.gotH = true; live(s); render(); }, fail);
+  d.collection('tasks').onSnapshot(s => { S.tasks = new Map(s.docs.map(x => [x.id, {id:x.id, ...x.data()}])); S.gotT = true; live(s); render(); resolveNames(); }, fail);
+  d.doc('config/team').onSnapshot(s => { S.team = s.exists ? (s.data().members || []).map(String) : []; renderMe(); }, () => {});
+});
+}
+</script>
+</body>
+</html>
