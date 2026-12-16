@@ -12,8 +12,16 @@ A shared team app for onboarding newly hired coaches. It is built from the
 ## How it works
 
 1. **New hire**: enter the coach's name, title/sport, role (head or assistant) and start
-   date. The app creates every checklist task from the sheet and sets due dates relative
-   to the start date:
+   date. The app creates every checklist task and sets due dates relative to the start
+   date. The checklist reads in date order, starting with the hiring steps:
+   - Application completed on the Diocesan website: 28 days before the start date
+   - Final interview with the Principal: 21 days before
+   - Contract sent: 17 days before
+   - Contract signed: 14 days before
+   - Meet with HR for onboarding: 10 days before
+
+   Athletics onboarding tasks stay on hold, with no reminders, until every hiring step is
+   done. After that they follow these due dates:
    - Final Forms: 5 days before the start date
    - Keys: 3 days before
    - Trainings and medical documents: on the start date

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coach onboarding</title>
-<meta name="claude:search" content="A shared team tracker for onboarding newly hired athletic coaches. Add a new hire and the app builds their checklist of trainings, campus keys, medical info, general info and staff introductions, with owners and due dates set from the start date. A reminders board, a timeline, renewal tracking for expiring certifications, calendar links and desktop notifications keep tasks on schedule, like a hiring checklist or task tracker.">
+<meta name="claude:search" content="A shared team tracker for onboarding newly hired athletic coaches. Add a new hire and the app builds their checklist in date order, starting with hiring steps (application, final interview, contract, HR meeting) and then trainings, campus keys, medical info, general info and staff introductions, with owners and due dates set from the start date. A reminders board, a timeline, renewal tracking for expiring certifications, calendar links and desktop notifications keep tasks on schedule, like a hiring checklist or task tracker.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,6 +80,9 @@ h3 small{font-weight:400;color:var(--mute);font-size:14px}
 .t b{font-weight:500}
 .t small{display:block;color:var(--mute);font-size:14px}
 .row.done .t b{text-decoration:line-through;color:var(--mute)}
+.row.hold .t b{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin:0 8px 2px 0;vertical-align:1px}
+.tag.pre{border-color:var(--ink);color:var(--ink);font-weight:500}
 .row input{width:100%;min-height:40px}
 .due{font-size:14px;font-variant-numeric:tabular-nums}
 .due.ov{color:var(--acc-ink);font-weight:600}
@@ -175,6 +178,12 @@ dialog label input,dialog label select{width:100%;color:var(--ink)}
 /* ---------- checklist template (from "Onboarding Checklist for Athletic Dept Hires") ---------- */
 // d = days from start date the task is due; r = renewal period in months (0 = one time); o = default owner
 const TPL = [
+  {s:'Hiring steps', pre:true, roles:['head','asst'], items:[
+    {l:'Application completed on the Diocesan website', d:-28},
+    {l:'Final interview with the Principal', d:-21},
+    {l:'Contract sent', d:-17},
+    {l:'Contract signed', d:-14},
+    {l:'Meet with HR for onboarding', n:'Athletics onboarding begins once this is done', d:-10}]},
   {s:'Training', roles:['head','asst'], items:[
     {l:'Athletic Department – Coaches Handbook', n:'Should be signed through Final Forms', d:0, r:12, roles:['head','asst']},
     {l:'First Aid, CPR & AED', n:'Every 2 years · upload to Final Forms', d:0, r:24, roles:['head','asst']},
@@ -213,6 +222,7 @@ const addMonths = (s,n) => { const d = parse(s); d.setMonth(d.getMonth()+n); ret
 const today = () => ymd(new Date());
 const diff = (a,b) => Math.round((parse(a) - parse(b)) / 864e5);
 const fmt = s => isDate(s) ? parse(s).toLocaleDateString(undefined,{month:'short', day:'numeric'}) : '';
+const fmtDay = s => parse(s).toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
 const fmtY = s => isDate(s) ? parse(s).toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'}) : '';
 const store = { get(k,f){ try{ const v = localStorage.getItem('co.'+k); return v==null ? f : JSON.parse(v); }catch{ return f; } },
                 set(k,v){ try{ localStorage.setItem('co.'+k, JSON.stringify(v)); }catch{} } };
@@ -240,7 +250,10 @@ function st(t){
 const mine = t => !S.me || (t.owner||'').trim().toLowerCase() === S.me.toLowerCase();
 const activeHire = id => { const h = S.hires.get(id); return h && !h.archived; };
 const tasksOf = id => [...S.tasks.values()].filter(t => t.hire === id).sort((a,b) => (a.order??0)-(b.order??0));
-const attention = () => [...S.tasks.values()].filter(t => activeHire(t.hire) && mine(t)).map(t => ({t, s:st(t)}));
+const preLeft = hid => [...S.tasks.values()].filter(t => t.hire === hid && t.prereq && !t.done).length;
+const waiting = t => !t.prereq && !t.done && preLeft(t.hire) > 0;   // athletics task held until hiring steps are done
+const byDate = (a,b) => String(a.due||'9999').localeCompare(String(b.due||'9999')) || (a.order??0)-(b.order??0);
+const attention = () => [...S.tasks.values()].filter(t => activeHire(t.hire) && mine(t) && !waiting(t)).map(t => ({t, s:st(t)}));
 
 /* ---------- rendering ---------- */
 let pending = false;
@@ -283,7 +296,7 @@ function renderNav(){
   const hs = [...S.hires.values()].filter(h => (S.arch || !h.archived) && (!q || (h.name+' '+(h.title||'')).toLowerCase().includes(q)))
     .sort((a,b) => (a.archived?1:0)-(b.archived?1:0) || String(b.start||'').localeCompare(String(a.start||'')));
   $('#coachNav').innerHTML = hs.length ? hs.map(h => {
-    const ts = tasksOf(h.id), done = ts.filter(t => t.done).length, ov = ts.filter(t => st(t)==='overdue').length;
+    const ts = tasksOf(h.id), done = ts.filter(t => t.done).length, ov = ts.filter(t => st(t)==='overdue' && !waiting(t)).length;
     return `<button type="button" data-coach="${esc(h.id)}" aria-current="${view==='coach-'+h.id}"><span class="nm">${esc(h.name)}<small>${esc(h.title || (h.role==='asst'?'Assistant coach':'Head coach'))}${h.archived?' · archived':''}</small></span>${ov?`<span class="pill">${ov}</span>`:`<span class="pct">${ts.length?Math.round(done/ts.length*100):0}%</span>`}</button>`;
   }).join('') : `<p class="sub" style="font-size:14px">${S.gotH ? (q ? 'No coaches match.' : 'No coaches yet.') : 'Loading…'}</p>`;
 }
@@ -344,7 +357,7 @@ function renderMain(){
   if (!db && S.noDb) { m.innerHTML = `<div class="note warn">The shared checklist can't be reached from here. Open this app while signed in to Claude to see and update the team's data.</div>` + tplPreview(); return; }
   if (S.err) { m.innerHTML = `<div class="note warn">The team's data couldn't be loaded. Reopen the app to try again.</div>`; return; }
   if (!S.gotH || !S.gotT) { m.innerHTML = `<p class="sub">${S.stale ? "Can't reach the team's data yet. It will appear as soon as the connection answers." : 'Loading the team\'s checklist…'}</p>`; return; }
-  if (!S.hires.size) { m.innerHTML = `<h2>Start a checklist for your next hire</h2><p class="sub">Add a coach and their start date. The app creates every task below with an owner and a due date, then reminds the team as dates come up.</p>
+  if (!S.hires.size) { m.innerHTML = `<h2>Start a checklist for your next hire</h2><p class="sub">Add a coach and their start date. The app creates every task below with an owner and a due date, starting with the hiring steps, then reminds the team as dates come up.</p>
      <p style="margin-top:16px"><button class="btn acc" type="button" data-act="new">Add a new hire</button></p>` + tplPreview(); return; }
   const A = attention();
   const td = today(), from = addDays(td, -14), to = addDays(td, 42);
@@ -376,7 +389,10 @@ function renderCoach(id){
   const dues = ts.map(t => t.due).filter(isDate).concat([today(), h.start].filter(isDate)).sort();
   const from = addDays(dues[0] || today(), -3), to = addDays(dues[dues.length-1] || today(), 4);
   const shown = ts.filter(t => S.filter==='all' || (S.filter==='open' ? !t.done : t.done));
-  const secs = [...new Set(ts.map(t => t.section))];
+  const pre = ts.filter(t => t.prereq), preDone = pre.filter(t => t.done).length;
+  const groups = []; for (const t of shown.slice().sort(byDate)) { const g = groups[groups.length-1]; if (g && g.d === (t.due||'')) g.xs.push(t); else groups.push({d:t.due||'', xs:[t]}); }
+  const whenLbl = d => { if (!isDate(d)) return 'No date'; if (!isDate(h.start)) return fmtDay(d); const n = diff(d, h.start);
+    return fmtDay(d) + ' · ' + (n===0 ? 'start date' : Math.abs(n) + ' day' + (Math.abs(n)===1?'':'s') + (n<0 ? ' before start' : ' after start')); };
   const ro = S.canWrite ? '' : ' disabled';
   m.innerHTML = `<div class="top"><div><h2>${esc(h.name)}</h2><p class="sub">${esc(h.title || (h.role==='asst'?'Assistant coach':'Head coach'))} · Starts ${fmtY(h.start)}${h.archived?' · Archived':''}</p></div>
       <div class="hbar"><button class="btn sm" type="button" data-act="edit"${ro}>Edit</button>
@@ -384,10 +400,11 @@ function renderCoach(id){
       <button class="btn sm ghost danger" type="button" data-act="delhire"${ro}>${S.confirmDel===id?'Click again to delete':'Delete'}</button></div></div>
     <div class="bar" aria-label="${pct}% complete"><i style="width:${pct}%"></i></div>
     <p class="sub" style="font-size:14px">${done} of ${ts.length} tasks done · ${pct}%</p>
-    ${scale(ts.filter(t=>!t.done).map(t => ({date:t.due, cls:st(t)==='overdue'?'ov':'', title:t.label})).concat(ts.filter(t=>t.done&&isDate(t.due)).map(t=>({date:t.due, cls:'dn', title:t.label+' (done)'}))), from, to, isDate(h.start)?[{date:h.start,label:'Start'}]:[])}
+    ${pre.length && preDone < pre.length ? `<div class="note" style="margin-top:12px">Hiring steps: ${preDone} of ${pre.length} done. Athletics onboarding tasks are on hold, with no reminders, until all hiring steps are done.</div>` : ''}
+    ${!pre.length && S.canWrite ? `<div class="note" style="margin-top:12px">This checklist was made before hiring steps were added. <button class="btn sm" type="button" data-act="addpre">Add hiring steps</button></div>` : ''}
+    ${scale(ts.filter(t=>!t.done).map(t => ({date:t.due, cls:waiting(t)?'dn':st(t)==='overdue'?'ov':'', title:t.label + (waiting(t)?' (on hold)':'')})).concat(ts.filter(t=>t.done&&isDate(t.due)).map(t=>({date:t.due, cls:'dn', title:t.label+' (done)'}))), from, to, isDate(h.start)?[{date:h.start,label:'Start'}]:[])}
     <div class="tabs" role="group" aria-label="Show">${[['open','Open'],['done','Done'],['all','All']].map(([k,l]) => `<button type="button" data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
-    ${secs.map(sec => { const xs = shown.filter(t => t.section===sec); if (!xs.length) return '';
-      return `<h3>${esc(sec)} <small>${ts.filter(t=>t.section===sec&&t.done).length}/${ts.filter(t=>t.section===sec).length}</small></h3><div class="rows">${xs.map(t => taskRow(t,h,ro)).join('')}</div>`; }).join('')
+    ${groups.map(g => `<h3>${esc(whenLbl(g.d))}</h3><div class="rows">${g.xs.map(t => taskRow(t,h,ro)).join('')}</div>`).join('')
       || `<div class="empty" style="margin-top:16px">${S.filter==='open' ? 'All tasks are done for this coach.' : 'Nothing here yet.'}</div>`}
     ${S.canWrite ? `<h3>Add a task</h3><form class="add" id="addForm">
       <select id="aSec" aria-label="Section">${SECS.map(s => `<option>${esc(s)}</option>`).join('')}</select>
@@ -399,10 +416,11 @@ function renderCoach(id){
 
 function taskRow(t,h,ro){
   const s = st(t);
+  const hold = waiting(t);
   const exp = t.done && t.renew ? `<label class="flag">Expires <input type="date" data-field="expires" value="${esc(t.expires||'')}"${ro}></label>` : '';
-  return `<div class="row ${t.done?'done':''}" data-id="${esc(t.id)}">
+  return `<div class="row ${t.done?'done':''} ${hold?'hold':''}" data-id="${esc(t.id)}">
     <button type="button" class="chk" data-act="toggle" aria-pressed="${!!t.done}" aria-label="Mark ${esc(t.label)} ${t.done?'not done':'done'}"${ro}><i></i></button>
-    <div class="t"><b>${esc(t.label)}</b><small>${esc(t.note||'')}${t.renew && !t.done ? (t.note?' · ':'') + 'renews every ' + (t.renew===24?'2 years':t.renew===12?'year':t.renew+' months') : ''}</small>${dueCell(t)}${(s==='renew'||s==='expired') ? ` <button type="button" class="btn sm" data-act="renew"${ro}>Renewed today</button>` : ''}</div>
+    <div class="t"><span class="tag${t.prereq?' pre':''}">${esc(t.section||'')}</span><b>${esc(t.label)}</b><small>${esc(t.note||'')}${t.renew && !t.done ? (t.note?' · ':'') + 'renews every ' + (t.renew===24?'2 years':t.renew===12?'year':t.renew+' months') : ''}</small>${hold ? '<span class="due">On hold until hiring steps are done</span>' : dueCell(t)}${(s==='renew'||s==='expired') ? ` <button type="button" class="btn sm" data-act="renew"${ro}>Renewed today</button>` : ''}</div>
     <div class="c3"><input type="text" data-field="owner" value="${esc(t.owner||'')}" placeholder="Owner" list="teamList" aria-label="Owner"${ro}></div>
     <div class="c4">${exp || `<input type="date" data-field="due" value="${esc(t.due||'')}" aria-label="Due date"${ro}>`}</div>
     <div style="display:flex">${calLink(t,h)}${S.canWrite?`<button type="button" class="ico" data-act="deltask" title="Remove task" aria-label="Remove ${esc(t.label)}">${DEL}</button>`:''}</div></div>`;
@@ -430,6 +448,19 @@ function toggle(id){
   return updTask(id, {done:true, doneOn:td, doneBy:myId||null, expires: t.renew ? addMonths(td, t.renew) : (t.expires||null)});
 }
 
+const tplTask = (hire, sec, it, owner, start, order) => ({hire, section:sec.s, label:it.l, note:it.n||'', owner:it.o||owner||'', due:addDays(start, it.d||0),
+  renew:it.r||0, prereq:!!sec.pre, done:false, doneOn:null, doneBy:null, expires:null, order});
+
+// Adds the hiring steps to a checklist made before they existed
+async function addHiringSteps(hid){
+  const h = S.hires.get(hid), sec = TPL[0];
+  if (!h || !isDate(h.start)) return toast('Set a start date first (Edit).');
+  const owner = tasksOf(hid).find(t => t.owner && t.owner !== 'Jim')?.owner || S.me || '';
+  const list = sec.items.map((it,i) => tplTask(hid, sec, it, owner, h.start, i - 100));
+  for (const t of list) await db.collection('tasks').add(t);
+  toast('Hiring steps added');
+}
+
 async function createHire(f){
   const ref = db.collection('hires').doc();
   const hire = {name:f.name, title:f.title, role:f.role, start:f.start, archived:false, createdAt:new Date().toISOString(), createdBy:myId||null};
@@ -440,7 +471,7 @@ async function createHire(f){
     for (const it of sec.items){
       order++;
       if (it.roles && !it.roles.includes(f.role)) continue;
-      list.push({hire:ref.id, section:sec.s, label:it.l, note:it.n||'', owner:it.o||f.owner||'', due:addDays(f.start, it.d||0), renew:it.r||0, done:false, doneOn:null, doneBy:null, expires:null, order});
+      list.push(tplTask(ref.id, sec, it, f.owner, f.start, order));
     }
   }
   for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i+6).map(t => db.collection('tasks').add(t)));
@@ -461,6 +492,7 @@ document.addEventListener('click', async e => {
   if (act === 'renew') { const t = S.tasks.get(id); const td = today(); return updTask(id, {doneOn:td, doneBy:myId||null, expires:addMonths(td, t.renew||12)}); }
   if (act === 'deltask') { S.tasks.delete(id); render(); return write('tasks/'+id, r => r.delete()); }
   if (act === 'new') return openHire();
+  if (act === 'addpre') { b.disabled = true; return addHiringSteps(hid); }
   if (act === 'edit') return openHire(S.hires.get(hid));
   if (act === 'archive') { const h = S.hires.get(hid); S.hires.set(hid, {...h, archived:!h.archived}); render(); return write('hires/'+hid, r => r.update({archived:!h.archived})); }
   if (act === 'delhire') {
@@ -483,7 +515,7 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'addForm') return; e.preventDefault();
   const hid = location.hash.slice(7), lab = $('#aLabel').value.trim(); if (!lab || !db) return;
   const max = Math.max(0, ...tasksOf(hid).map(t => t.order||0));
-  db.collection('tasks').add({hire:hid, section:$('#aSec').value, label:lab, note:'', owner:$('#aOwner').value.trim(), due:$('#aDue').value||'', renew:0, done:false, doneOn:null, doneBy:null, expires:null, order:max+1})
+  db.collection('tasks').add({hire:hid, prereq:$('#aSec').value===TPL[0].s, section:$('#aSec').value, label:lab, note:'', owner:$('#aOwner').value.trim(), due:$('#aDue').value||'', renew:0, done:false, doneOn:null, doneBy:null, expires:null, order:max+1})
     .then(() => { toast('Task added'); }, () => toast("Couldn't add the task."));
   $('#aLabel').value = '';
 });
